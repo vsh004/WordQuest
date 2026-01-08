@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Quest Showdown - بازی نمایش واژگان</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding-bottom: 20px;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4e54c8, #8f94fb);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 5px solid #FFD700;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin: 15px;
+            border-radius: 10px;
+            border: 2px dashed #4e54c8;
+        }
+        
+        .info-item {
+            text-align: center;
+            padding: 10px;
+            min-width: 200px;
+        }
+        
+        .info-item i {
+            font-size: 2rem;
+            color: #4e54c8;
+            margin-bottom: 8px;
+        }
+        
+        .info-item span {
+            display: block;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #333;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-top: 5px solid;
+            margin-bottom: 20px;
+        }
+        
+        .section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section h2 i {
+            font-size: 1.5rem;
+        }
+        
+        .rules { border-color: #4CAF50; }
+        .rules h2 { color: #4CAF50; }
+        
+        .cards { border-color: #FF9800; }
+        .cards h2 { color: #FF9800; }
+        
+        .scoring { border-color: #2196F3; }
+        .scoring h2 { color: #2196F3; }
+        
+        .teacher { border-color: #9C27B0; }
+        .teacher h2 { color: #9C27B0; }
+        
+        ul, ol {
+            padding-right: 25px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            padding-right: 10px;
+        }
+        
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            flex: 1;
+            min-width: 250px;
+            border-left: 5px solid;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-definition { border-color: #4CAF50; }
+        .card-synonym { border-color: #FF9800; }
+        .card-fill { border-color: #2196F3; }
+        
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .example {
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-family: monospace;
+        }
+        
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-table th, .score-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .score-table th {
+            background-color: #2196F3;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .score-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .score-table tr:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .team-colors {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .team-color {
+            width: 80px;
+            height: 40px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .team-a { background-color: #FF5252; }
+        .team-b { background-color: #FF9800; }
+        .team-c { background-color: #4CAF50; }
+        .team-d { background-color: #2196F3; }
+        .team-e { background-color: #9C27B0; }
+        
+        .timer-container {
+            text-align: center;
+            margin: 30px auto;
+            background: linear-gradient(to right, #FF512F, #DD2476);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            max-width: 500px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .timer-display {
+            font-size: 4rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .start-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .start-btn:hover {
+            background-color: #388E3C;
+            transform: scale(1.05);
+        }
+        
+        .pause-btn {
+            background-color: #FF9800;
+            color: white;
+        }
+        
+        .pause-btn:hover {
+            background-color: #F57C00;
+            transform: scale(1.05);
+        }
+        
+        .reset-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background-color: #d32f2f;
+            transform: scale(1.05);
+        }
+        
+        .round-indicator {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .round {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .round.active {
+            background-color: #4CAF50;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 5px 10px rgba(76, 175, 80, 0.4);
+        }
+        
+        .round.completed {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .print-btn {
+            display: block;
+            margin: 30px auto;
+            background-color: #9C27B0;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+        }
+        
+        .print-btn:hover {
+            background-color: #7B1FA2;
+            transform: scale(1.05);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+        }
+        
+        @media print {
+            .timer-container, .print-btn, button {
+                display: none !important;
+            }
+            
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .timer-display {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-dice"></i> Word Quest Showdown</h1>
+            <p class="subtitle">بازی نمایش واژگان - تقویت واژگان کتاب‌های ۱–۳ پایه نهم</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <i class="fas fa-clock"></i>
+                <span>مدت بازی: ۴۰ دقیقه</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-users"></i>
+                <span>۵ تیم × ۶ نفر</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-book"></i>
+                <span>کتاب‌های ۱–۳ پایه نهم</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-flag"></i>
+                <span>۵ تیم رنگی</span>
+            </div>
+        </div>
+        
+        <div class="timer-container">
+            <h2><i class="fas fa-hourglass-half"></i> زمان‌سنج دورهای بازی</h2>
+            <div class="timer-display" id="timer">06:00</div>
+            <div class="timer-controls">
+                <button class="start-btn" id="startBtn"><i class="fas fa-play"></i> شروع دور</button>
+                <button class="pause-btn" id="pauseBtn"><i class="fas fa-pause"></i> توقف</button>
+                <button class="reset-btn" id="resetBtn"><i class="fas fa-redo"></i> بازنشانی</button>
+            </div>
+            
+            <div class="round-indicator">
+                <div class="round active" data-round="1">1</div>
+                <div class="round" data-round="2">2</div>
+                <div class="round" data-round="3">3</div>
+                <div class="round" data-round="4">4</div>
+                <div class="round" data-round="5">5</div>
+            </div>
+            <p id="round-title">دور 1 — تعریف واژه (Definition)</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="section rules">
+                <h2><i class="fas fa-gavel"></i> قوانین بازی</h2>
+                <h3>آماده‌سازی قبل از شروع (~5 دقیقه)</h3>
+                <ul>
+                    <li>معلم ۵ ستون امتیاز روی تخته می‌کشد (A، B، C، D، E)</li>
+                    <li>آماده‌سازی ۶۰ کارت سوال (۲۰ کارت تعریف، ۲۰ کارت مترادف/متضاد، ۲۰ کارت جمله‌ی ناقص)</li>
+                    <li>هر تیم یک پرچم رنگی و یک گزارشگر تیم انتخاب می‌کند</li>
+                </ul>
+                
+                <h3>دورهای بازی (هر دور ۶ دقیقه)</h3>
+                <ol>
+                    <li><strong>دور 1 — تعریف واژه:</strong> معلم یک کارت تعریف می‌خواند. تیم با جواب صحیح زودتر ۲ امتیاز می‌گیرد؛ پاسخ صحیح بعدی ۱ امتیاز.</li>
+                    <li><strong>دور 2 — مترادف/متضاد:</strong> معلم کارت مترادف/متضاد می‌خواند. قوانین امتیاز مثل دور 1.</li>
+                    <li><strong>دور 3 — جمله‌ی ناقص:</strong> معلم جمله ناقص می‌خواند. پاسخ صحیح ۲ امتیاز؛ اگر با استفاده در جمله کامل بیان شود +۱ امتیاز تشویقی.</li>
+                    <li><strong>دور 4 — چالش سریع:</strong> معلم سریعاً واژه می‌گوید. جواب سریع و درست ۳ امتیاز؛ اشتباه -۱ امتیاز.</li>
+                    <li><strong>دور 5 — مسابقه پایانی:</strong> معلم چند کارت چالش‌برانگیزتر می‌گذارد. تیم‌ها یکی یکی نوبت پاسخ می‌دهند. امتیاز هر پاسخ ۳ امتیاز.</li>
+                </ol>
+                
+                <h3>مکانیزم جلوگیری از تقلب</h3>
+                <ul>
+                    <li>تیم‌ها قلم‌ها را پایین می‌گذارند تا معلم سوال بخواند</li>
+                    <li>معلم ناظر مستقیم روی بین تیم‌ها و فضای کلاس دارد</li>
+                    <li>اگر دو تیم همزمان پاسخ دهند، اولویت با تیم بلندتر اعلام شده (A→E) است</li>
+                    <li>پاسخ‌های ناخوانا امتیاز نمی‌گیرند</li>
+                </ul>
+            </div>
+            
+            <div class="section cards">
+                <h2><i class="fas fa-cards"></i> کارت‌های سوال</h2>
+                <p>کارت‌ها طوری طراحی شده‌اند که قابل پرینت و برش ساده باشند. در پشت هر کارت کلمه صحیح را چاپ کنید تا تصحیح سریع شود.</p>
+                
+                <div class="card-container">
+                    <div class="card card-definition">
+                        <h3><i class="fas fa-font"></i> تعریف واژه (20 کارت)</h3>
+                        <p>معلم یک کارت تعریف می‌خواند و تیم‌ها باید واژه صحیح را بنویسند.</p>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "I'm an animal that says 'meow'"</p>
+                            <p><strong>پاسخ:</strong> cat</p>
+                        </div>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "A place where you borrow books"</p>
+                            <p><strong>پاسخ:</strong> library</p>
+                        </div>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "A large body of water"</p>
+                            <p><strong>پاسخ:</strong> ocean</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card card-synonym">
+                        <h3><i class="fas fa-exchange-alt"></i> مترادف/متضاد (20 کارت)</h3>
+                        <p>معلم یک کلمه و نوع رابطه (مترادف یا متضاد) را می‌خواند.</p>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "big → ? (مترادف)"</p>
+                            <p><strong>پاسخ:</strong> large</p>
+                        </div>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "happy → ? (متضاد)"</p>
+                            <p><strong>پاسخ:</strong> sad</p>
+                        </div>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "quickly → ? (متضاد)"</p>
+                            <p><strong>پاسخ:</strong> slowly</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card card-fill">
+                        <h3><i class="fas fa-pen-fancy"></i> جمله ناقص (20 کارت)</h3>
+                        <p>معلم جمله‌ای با جای خالی می‌خواند و تیم‌ها باید کلمه مناسب را بنویسند.</p>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "I ___ (eat) an apple every day."</p>
+                            <p><strong>پاسخ:</strong> eat</p>
+                        </div>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "She is very ___ (beautiful) today."</p>
+                            <p><strong>پاسخ:</strong> beautiful</p>
+                        </div>
+                        <div class="example">
+                            <p><strong>مثال:</strong> "They ___ (play) football every week."</p>
+                            <p><strong>پاسخ:</strong> play</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section scoring">
+                <h2><i class="fas fa-chart-line"></i> جدول امتیازدهی</h2>
+                
+                <table class="score-table">
+                    <thead>
+                        <tr>
+                            <th>دور بازی</th>
+                            <th>نوع سوال</th>
+                            <th>امتیاز پاسخ درست</th>
+                            <th>پاداش ویژه / جریمه</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>دور 1</td>
+                            <td>تعریف</td>
+                            <td>اولی: ۲ امتیاز<br>بعدی: ۱ امتیاز</td>
+                            <td>–</td>
+                        </tr>
+                        <tr>
+                            <td>دور 2</td>
+                            <td>مترادف/متضاد</td>
+                            <td>اولی: ۲ امتیاز<br>بعدی: ۱ امتیاز</td>
+                            <td>–</td>
+                        </tr>
+                        <tr>
+                            <td>دور 3</td>
+                            <td>جمله ناقص</td>
+                            <td>۲ امتیاز</td>
+                            <td>+۱ امتیاز برای جمله کامل</td>
+                        </tr>
+                        <tr>
+                            <td>دور 4</td>
+                            <td>چالش سریع</td>
+                            <td>۳ امتیاز</td>
+                            <td>-۱ امتیاز برای پاسخ اشتباه</td>
+                        </tr>
+                        <tr>
+                            <td>دور 5</td>
+                            <td>فینال</td>
+                            <td>۳ امتیاز</td>
+                            <td>–</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p style="margin-top: 15px; color: #f44336; font-weight: bold;">
+                    <i class="fas fa-exclamation-triangle"></i> توجه: امتیاز منفی در چالش سریع باعث می‌شود دانش‌آموزان سریع فکر کنند نه سریع حدس بزنند.
+                </p>
+                
+                <h3>تیم‌های رنگی</h3>
+                <div class="team-colors">
+                    <div class="team-color team-a">تیم A</div>
+                    <div class="team-color team-b">تیم B</div>
+                    <div class="team-color team-c">تیم C</div>
+                    <div class="team-color team-d">تیم D</div>
+                    <div class="team-color team-e">تیم E</div>
+                </div>
+            </div>
+            
+            <div class="section teacher">
+                <h2><i class="fas fa-chalkboard-teacher"></i> نقش معلم</h2>
+                
+                <h3>وظایف معلم در حین بازی</h3>
+                <ul>
+                    <li><strong>مدیریت زمان:</strong> هر دور را با تایمر ۶ دقیقه کنترل کنید.</li>
+                    <li><strong>خوانش سوال‌ها:</strong> سوالات را واضح و بدون راهنمای غیرضروری بخوانید.</li>
+                    <li><strong>نظارت بر پاسخ‌ها:</strong> پاسخ‌ها را از نمایندگان تیم‌ها بگیرید و برای همه نمایش دهید.</li>
+                    <li><strong>امتیازدهی لحظه‌ای:</strong> امتیازها را فوراً روی تخته ثبت کنید تا روح رقابت حفظ شود.</li>
+                    <li><strong>تشویق مستمر:</strong> حتی تیم‌هایی که عقب هستند را تشویق کنید تا انگیزه ادامه دهند.</li>
+                </ul>
+                
+                <h3>Extras — انگیزه‌سازی</h3>
+                <ul>
+                    <li><strong>جوایز ساده:</strong> نشان "Star Word Master" به تیم برتر</li>
+                    <li><strong>برچسب یا امتیاز تشویقی:</strong> برای بهترین جمله‌ساز</li>
+                    <li><strong>کارت افتخار:</strong> برای سرعت پاسخ</li>
+                    <li><strong>نسخه آنلاین (اختیاری):</strong> استفاده از کوییز آنلاین مثل Kahoot! یا AhaSlides</li>
+                </ul>
+                
+                <h3>ارزیابی غیررسمی آموخته‌شدن واژگان</h3>
+                <ul>
+                    <li>معلم پس از هر دور فیدبک سریع می‌دهد: کدام واژه‌ها سخت‌تر بودند؟</li>
+                    <li>چند کارت چالش آخر شامل ترکیب واژگان در جمله واقعی باشد تا سطح یادگیری عمیق‌تر سنجیده شود.</li>
+                </ul>
+            </div>
+        </div>
+        
+        <button class="print-btn" onclick="window.print()">
+            <i class="fas fa-print"></i> پرینت راهنمای بازی
+        </button>
+        
+        <footer>
+            <p>طراحی شده برای کلاس‌های پایه نهم - تقویت واژگان کتاب‌های ۱–۳</p>
+            <p>© Word Quest Showdown - بازی نمایش واژگان</p>
+        </footer>
+    </div>
+
+    <script>
+        // تایمر بازی
+        let timerInterval;
+        let timeLeft = 6 * 60; // 6 دقیقه به ثانیه
+        let currentRound = 1;
+        let isRunning = false;
+        
+        const timerDisplay = document.getElementById('timer');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const roundTitle = document.getElementById('round-title');
+        const rounds = document.querySelectorAll('.round');
+        
+        const roundTitles = [
+            "دور 1 — تعریف واژه (Definition)",
+            "دور 2 — مترادف/متضاد (Synonym/Antonym)",
+            "دور 3 — جمله ناقص (Fill-in)",
+            "دور 4 — چالش سریع (Quick Fire)",
+            "دور 5 — مسابقه پایانی (Final Sprint)"
+        ];
+        
+        // فرمت زمان به صورت MM:SS
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // به‌روزرسانی نمایش تایمر
+        function updateTimerDisplay() {
+            timerDisplay.textContent = formatTime(timeLeft);
+            
+            // تغییر رنگ تایمر وقتی زمان کم است
+            if (timeLeft <= 60) {
+                timerDisplay.style.color = '#FF5252';
+            } else if (timeLeft <= 180) {
+                timerDisplay.style.color = '#FF9800';
+            } else {
+                timerDisplay.style.color = 'white';
+            }
+        }
+        
+        // شروع تایمر
+        function startTimer() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isRunning = false;
+                    alert(`زمان دور ${currentRound} به پایان رسید!`);
+                    
+                    // نشان‌گذاری دور تکمیل شده
+                    rounds[currentRound - 1].classList.remove('active');
+                    rounds[currentRound - 1].classList.add('completed');
+                    
+                    // رفتن به دور بعدی
+                    if (currentRound < 5) {
+                        currentRound++;
+                        resetTimer();
+                        setRound(currentRound);
+                    }
+                }
+            }, 1000);
+        }
+        
+        // توقف تایمر
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+        }
+        
+        // بازنشانی تایمر
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            timeLeft = 6 * 60;
+            updateTimerDisplay();
+        }
+        
+        // تنظیم دور فعلی
+        function setRound(roundNumber) {
+            currentRound = roundNumber;
+            roundTitle.textContent = roundTitles[roundNumber - 1];
+            
+            // به‌روزرسانی نشانگر دورها
+            rounds.forEach((round, index) => {
+                round.classList.remove('active');
+                if (index + 1 === roundNumber) {
+                    round.classList.add('active');
+                }
+            });
+            
+            resetTimer();
+        }
+        
+        // رویدادهای دکمه‌ها
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        
+        // رویدادهای دورها
+        rounds.forEach(round => {
+            round.addEventListener('click', () => {
+                const roundNumber = parseInt(round.getAttribute('data-round'));
+                setRound(roundNumber);
+            });
+        });
+        
+        // مقداردهی اولیه
+        updateTimerDisplay();
+        
+        // راهنمای چاپ کارت‌ها
+        console.log("برای چاپ کارت‌ها، بهتر است هر دسته کارت در یک صفحه A4 جداگانه چاپ شود.");
+        console.log("پیشنهاد: در پشت هر کارت پاسخ صحیح را چاپ کنید تا معلم بتواند به سرعت پاسخ‌ها را بررسی کند.");
+    </script>
+</body>
+</html>
